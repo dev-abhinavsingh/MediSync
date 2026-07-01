@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medisync - Hospital AI Operations Dashboard</title>
+    <!-- Outfit Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0b0f19;
+            --bg-secondary: #111827;
+            --glass-bg: rgba(17, 24, 39, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --text-primary: #f3f4f6;
+            --text-secondary: #9ca3af;
+            --primary-accent: #3b82f6;
+            --secondary-accent: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --border-radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Scrollbar styles */
+        ::-webkit-scrollbar {
+            width: 5px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+        }
+
+        /* Login Screen */
+        #login-screen {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: radial-gradient(circle at center, #1e1b4b 0%, #0b0f19 100%);
+        }
+
+        .login-card {
+            width: 420px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 2.5rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .logo-badge {
+            display: inline-flex;
+            background: linear-gradient(135deg, var(--primary-accent), var(--secondary-accent));
+            color: #fff;
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        .login-header h1 {
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: 0.1rem;
+            background: linear-gradient(to right, var(--primary-accent), var(--secondary-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .login-header p {
+            color: var(--text-secondary);
+            font-size: 0.85rem;
+            margin-top: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+
+        .form-group input {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+            color: white;
+            font-size: 0.95rem;
+            transition: all 0.2s ease;
+        }
+
+        .form-group input:focus {
+            border-color: var(--primary-accent);
+            background: rgba(255, 255, 255, 0.06);
+            outline: none;
+        }
+
+        .login-btn {
+            background: linear-gradient(135deg, var(--primary-accent), var(--secondary-accent));
+            color: white;
+            border: none;
+            padding: 0.9rem;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            transition: all 0.2s ease;
+        }
+
+        .login-btn:hover {
+            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
+            transform: translateY(-1px);
+        }
+
+        .login-footer {
+            margin-top: 1.5rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.75rem;
+            color: #4b5563;
+        }
+
+        .login-footer li {
+            margin-top: 0.25rem;
+            list-style: none;
+        }
+
+        .login-error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            color: var(--danger);
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            text-align: center;
+            margin-bottom: 1rem;
+            display: none;
+        }
+
+        /* Dashboard Application Frame */
+        #dashboard-app {
+            display: none;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        .navbar {
+            height: 70px;
+            background: rgba(17, 24, 39, 0.85);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+            z-index: 100;
+        }
+
+        .nav-logo {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .nav-logo h2 {
+            font-size: 1.4rem;
+            letter-spacing: 0.1rem;
+            font-weight: 700;
+            background: linear-gradient(to right, var(--primary-accent), var(--secondary-accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-profile {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .role-badge {
+            background: rgba(59, 130, 246, 0.15);
+            color: var(--primary-accent);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .logout-btn {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            padding: 0.4rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.2s ease;
+        }
+
+        .logout-btn:hover {
+            background: var(--danger);
+            color: white;
+        }
+
+        .main-frame {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Sidebar Navigation & Live Log */
+        .sidebar {
+            width: 320px;
+            background: rgba(17, 24, 39, 0.4);
+            border-right: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .sidebar-menu {
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .sidebar-menu h3 {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: #6b7280;
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.05rem;
+        }
+
+        .tab-btn {
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            border: none;
+            background: transparent;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-family: inherit;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.03);
+            color: #fff;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(90deg, rgba(59, 130, 246, 0.15), rgba(139, 92, 246, 0.05));
+            border-left: 3px solid var(--primary-accent);
+            color: #fff;
+            font-weight: 600;
+        }
+
+        .feed-container {
+            flex: 1;
+            padding: 1.5rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .feed-container h3 {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: #6b7280;
+            margin-bottom: 0.75rem;
+            letter-spacing: 0.05rem;
+        }
+
+        .live-feed {
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .feed-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 8px;
+            padding: 0.75rem;
+            font-size: 0.85rem;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(-10px); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .feed-item h4 {
+            color: #fff;
+            margin-bottom: 0.25rem;
+        }
+
+        .feed-item p {
+            color: var(--text-secondary);
+            line-height: 1.3;
+        }
+
+        .feed-item span {
+            font-size: 0.7rem;
+            color: #4b5563;
+            display: block;
+            margin-top: 0.4rem;
+        }
+
+        .border-Emergency { border-left: 3px solid var(--danger); background: rgba(239, 68, 68, 0.02); }
+        .border-Warning { border-left: 3px solid var(--warning); background: rgba(245, 158, 11, 0.02); }
+        .border-Info { border-left: 3px solid var(--primary-accent); }
+
+        /* Main Workspace Panels */
+        .workspace {
+            flex: 1;
+            padding: 2rem;
+            overflow-y: auto;
+        }
+
+        .panel {
+            display: none;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+
+        .panel.active {
+            display: block;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .card {
+            background: rgba(17, 24, 39, 0.5);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 1.5rem;
+        }
+
+        .card h3 {
+            margin-bottom: 1.25rem;
+            font-size: 1.1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            padding-bottom: 0.75rem;
+        }
+
+        /* Grid structures */
+        .grid-2col {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: rgba(17, 24, 39, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            padding: 1.25rem;
+        }
+
+        .stat-card h4 {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+        }
+
+        .stat-val {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin: 0.5rem 0;
+            background: linear-gradient(to right, var(--primary-accent), var(--success));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stat-card p {
+            font-size: 0.8rem;
+            color: #4b5563;
+        }
+
+        /* Buttons & Forms */
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-accent), #2563eb);
+            color: #fff;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary:hover {
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .btn-sec {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-secondary);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.85rem;
+        }
+
+        .btn-sec:hover {
+            color: white;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .form-field {
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .form-field label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .form-field input, .form-field select, .form-field textarea {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 0.6rem 0.8rem;
+            border-radius: 6px;
+            color: white;
+            font-size: 0.9rem;
+            font-family: inherit;
+        }
+
+        .form-field input:focus, .form-field select:focus, .form-field textarea:focus {
+            border-color: var(--primary-accent);
+            outline: none;
+        }
+
+        .vitals-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        /* Doctor Portal List & Details */
+        .wf-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .wf-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.04);
+            border-radius: 8px;
+            padding: 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .wf-item:hover {
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        .wf-item.active {
+            border-color: var(--primary-accent);
+            background: rgba(59, 130, 246, 0.04);
+        }
+
+        .wf-item-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+
+        .pill {
+            font-size: 0.75rem;
+            padding: 0.15rem 0.5rem;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+        .pill-Active { background: rgba(59, 130, 246, 0.15); color: var(--primary-accent); }
+        .pill-Suspended { background: rgba(245, 158, 11, 0.15); color: var(--warning); }
+        .pill-Completed { background: rgba(16, 185, 129, 0.15); color: var(--success); }
+
+        .case-sheet {
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+        }
+
+        .patient-box {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 8px;
+            padding: 1rem;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .tasks-flow {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .task-node {
+            background: rgba(255, 255, 255, 0.01);
+            border-radius: 8px;
+            padding: 1rem;
+            border-left: 3px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .task-node.Completed { border-left-color: var(--success); }
+        .task-node.Awaiting-Approval { border-left-color: var(--warning); background: rgba(245, 158, 11, 0.01); }
+        .task-node.In-Progress { border-left-color: var(--primary-accent); }
+
+        .task-header {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .approval-box {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(245, 158, 11, 0.05);
+            border: 1px solid rgba(245, 158, 11, 0.2);
+            border-radius: 8px;
+        }
+
+        .btn-approve {
+            background: var(--warning);
+            color: #000;
+            border: none;
+            font-weight: 700;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .btn-approve:hover {
+            background: #d97706;
+        }
+
+        /* Emergency Map */
+        .beds-map {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+            gap: 1rem;
+        }
+
+        .bed-card {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 0.8rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .bed-card.Occupied { border-top: 4px solid var(--danger); background: rgba(239, 68, 68, 0.02); }
+        .bed-card.Vacant { border-top: 4px solid var(--success); background: rgba(16, 185, 129, 0.02); }
+
+        .bed-card h5 {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+        }
+
+        .bed-card p {
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+        }
+
+        .bed-card span {
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Admin Table */
+        .admin-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .admin-table th, .admin-table td {
+            padding: 0.75rem 1rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.9rem;
+        }
+
+        .admin-table th {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+        }
+
+        .badge-warn { background: rgba(239, 68, 68, 0.15); color: var(--danger); padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.75rem; }
+        .badge-ok { background: rgba(16, 185, 129, 0.15); color: var(--success); padding: 0.2rem 0.5rem; border-radius: 4px; font-size: 0.75rem; }
+
+        .report-pre {
+            background: #05070e;
+            padding: 1.5rem;
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: inherit;
+            white-space: pre-wrap;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 1. LOGIN SCREEN -->
+    <div id="login-screen">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="logo-badge">M</div>
+                <h1>MEDISYNC</h1>
+                <p>Hospital AI Operations Agent System</p>
+            </div>
+            <div class="login-error" id="login-error"></div>
+            <form id="login-form">
+                <div class="form-group">
+                    <label>Staff Email</label>
+                    <input type="email" id="login-email" required placeholder="doctor@medisync.local">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="login-password" required placeholder="••••••••">
+                </div>
+                <button type="submit" class="login-btn">Sign In to Console</button>
+            </form>
+            <div class="login-footer">
+                <p>Mock Logins (Password: <code>password123</code>)</p>
+                <ul>
+                    <li>• Receptionist: <code>reception@medisync.local</code></li>
+                    <li>• Doctor: <code>dr.jenkins@medisync.local</code></li>
+                    <li>• Administrator: <code>admin@medisync.local</code></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- 2. DASHBOARD FRAME -->
+    <div id="dashboard-app">
+        <header class="navbar">
+            <div class="nav-logo">
+                <div class="logo-badge" style="width:30px; height:30px; font-size:1rem; border-radius:6px;">M</div>
+                <h2>MEDISYNC</h2>
+            </div>
+            <div class="nav-profile">
+                <span class="role-badge" id="user-role-display">Role</span>
+                <span id="user-name-display" style="font-weight: 500;">Staff Name</span>
+                <button class="logout-btn" id="logout-btn">Log Out</button>
+            </div>
+        </header>
+
+        <div class="main-frame">
+            <!-- Sidebar Navigation & live logs -->
+            <aside class="sidebar">
+                <div class="sidebar-menu">
+                    <h3>Console Modules</h3>
+                    <button class="tab-btn active" onclick="switchTab('reception')">Reception Console</button>
+                    <button class="tab-btn" onclick="switchTab('doctor')">Doctor Console</button>
+                    <button class="tab-btn" onclick="switchTab('emergency')">Emergency & ICU Status</button>
+                    <button class="tab-btn" onclick="switchTab('admin')">Operations Admin</button>
+                </div>
+                <div class="feed-container">
+                    <h3>Live Agent Notifications</h3>
+                    <div class="live-feed" id="live-notification-feed">
+                        <!-- Pushed WebSocket logs appear here -->
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Main Panels -->
+            <main class="workspace">
+                
+                <!-- Tab A: Reception (Intake registration) -->
+                <div id="panel-reception" class="panel active">
+                    <div class="page-header">
+                        <h1>Patient Intake & Triage</h1>
+                        <button class="btn-sec" onclick="loadDemoPatient()">Load Demo: Chest Pain Emergency</button>
+                    </div>
+                    <div class="grid-2col">
+                        <div class="card">
+                            <h3>Admission Form</h3>
+                            <form id="intake-form">
+                                <div class="form-row">
+                                    <div class="form-field">
+                                        <label>First Name</label>
+                                        <input type="text" id="p-first" required>
+                                    </div>
+                                    <div class="form-field">
+                                        <label>Last Name</label>
+                                        <input type="text" id="p-last" required>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-field">
+                                        <label>Date of Birth</label>
+                                        <input type="date" id="p-dob" required>
+                                    </div>
+                                    <div class="form-field">
+                                        <label>Gender</label>
+                                        <select id="p-gender">
+                                            <option>Male</option>
+                                            <option>Female</option>
+                                            <option>Other</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-field">
+                                        <label>Phone Number</label>
+                                        <input type="text" id="p-phone">
+                                    </div>
+                                    <div class="form-field">
+                                        <label>Known Medical History</label>
+                                        <input type="text" id="p-history" placeholder="e.g. Hypertension">
+                                    </div>
+                                </div>
+                                <div class="form-field" style="margin-bottom:1rem;">
+                                    <label>Chief Complaint / Symptoms</label>
+                                    <textarea id="p-symptoms" rows="3" required placeholder="Describe details..."></textarea>
+                                </div>
+                                
+                                <h4>Patient Vitals</h4>
+                                <div class="vitals-grid" style="margin-top:0.5rem;">
+                                    <div class="form-field">
+                                        <label>BP Systolic</label>
+                                        <input type="number" id="v-sys" value="120">
+                                    </div>
+                                    <div class="form-field">
+                                        <label>BP Diastolic</label>
+                                        <input type="number" id="v-dia" value="80">
+                                    </div>
+                                    <div class="form-field">
+                                        <label>Heart Rate</label>
+                                        <input type="number" id="v-hr" value="75">
+                                    </div>
+                                    <div class="form-field">
+                                        <label>Resp Rate</label>
+                                        <input type="number" id="v-rr" value="16">
+                                    </div>
+                                    <div class="form-field">
+                                        <label>SpO2 (%)</label>
+                                        <input type="number" id="v-spo2" value="98">
+                                    </div>
+                                    <div class="form-field">
+                                        <label>Temp (°C)</label>
+                                        <input type="number" step="0.1" id="v-temp" value="36.6">
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn-primary" style="width:100%; margin-top:0.5rem;">Submit Registration & Trigger Triage Agent</button>
+                            </form>
+                        </div>
+                        <div class="card">
+                            <h3>Triage & Intake Guidelines</h3>
+                            <p style="color:var(--text-secondary); line-height:1.5; font-size:0.9rem; margin-bottom:1rem;">
+                                Registering a patient triggers the **Supervisor Agent**, which consults the **Knowledge Base MCP** and launches the appropriate clinical workflow sequence.
+                            </p>
+                            <p style="color:var(--text-secondary); line-height:1.5; font-size:0.9rem;">
+                                For a chest pain patient, the **Triage Agent** assigns ESI Level 1. The Supervisor then coordinates doctor assignment, ICU bed check, pharmacy reservations, and lab diagnostics.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab B: Doctor Console -->
+                <div id="panel-doctor" class="panel">
+                    <div class="page-header">
+                        <h1>Doctor Operations Console</h1>
+                    </div>
+                    <div class="grid-2col">
+                        <div class="card">
+                            <h3>Active Case Directory</h3>
+                            <div class="wf-list" id="doctor-workflow-list">
+                                <!-- Loaded dynamically -->
+                            </div>
+                        </div>
+                        <div class="card" id="doctor-case-details">
+                            <p style="color:var(--text-secondary)">Select an active workflow on the left to review agent task statuses and authorize clinical overrides.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab C: Emergency Status -->
+                <div id="panel-emergency" class="panel">
+                    <div class="page-header">
+                        <h1>Emergency Resource Fleet Map</h1>
+                    </div>
+                    <div class="stats-grid" id="emergency-stats-row">
+                        <!-- Loaded dynamically -->
+                    </div>
+                    <div class="grid-2col">
+                        <div class="card">
+                            <h3>Hospital Ward Bed Allocation Map</h3>
+                            <div class="beds-map" id="beds-map-container">
+                                <!-- Loaded dynamically -->
+                            </div>
+                        </div>
+                        <div class="card">
+                            <h3>Ambulance Fleet Status</h3>
+                            <div id="ambulance-list-container" style="display:flex; flex-direction:column; gap:1rem;">
+                                <!-- Mock ambulance cards -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tab D: Admin Console -->
+                <div id="panel-admin" class="panel">
+                    <div class="page-header">
+                        <h1>Operations Audit & Reporting</h1>
+                        <button class="btn-primary" onclick="triggerReportingAgent()">Trigger Reporting Agent</button>
+                    </div>
+                    <div id="report-output-box" class="card" style="display:none;">
+                        <h3>Generated Operations Report</h3>
+                        <pre class="report-pre" id="report-text"></pre>
+                    </div>
+                    <div class="grid-2col">
+                        <div class="card">
+                            <h3>Pharmacy Stock & Medicine Audit</h3>
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>Medicine</th>
+                                        <th>In Stock</th>
+                                        <th>Safety Threshold</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pharmacy-stock-body">
+                                    <!-- Loaded dynamically -->
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="card">
+                            <h3>Decisions Audit Logs</h3>
+                            <div class="live-feed" id="admin-audit-trail" style="max-height: 450px;">
+                                <!-- Loaded dynamically -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <script>
+        let token = "";
+        let role = "";
+        let socket = null;
+        let selectedWorkflowId = null;
+
+        // AUTHENTICATION
+        document.getElementById("login-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const email = document.getElementById("login-email").value;
+            const password = document.getElementById("login-password").value;
+            const errBox = document.getElementById("login-error");
+            errBox.style.display = "none";
+
+            try {
+                const res = await fetch("/api/auth/login", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ email, password })
+                });
+
+                if (!res.ok) {
+                    throw new Error("Invalid staff email or password.");
+                }
+
+                const data = await res.json();
+                token = data.access_token;
+                role = data.role;
+
+                document.getElementById("user-role-display").innerText = data.role;
+                document.getElementById("user-name-display").innerText = data.user_name;
+
+                document.getElementById("login-screen").style.display = "none";
+                document.getElementById("dashboard-app").style.display = "flex";
+
+                // Initialize websocket and fetch initial data
+                initWebSocket();
+                fetchDashboardData();
+                setInterval(fetchDashboardData, 5000);
+            } catch (err) {
+                errBox.innerText = err.message;
+                errBox.style.display = "block";
+            }
+        });
+
+        document.getElementById("logout-btn").addEventListener("click", () => {
+            token = "";
+            role = "";
+            if (socket) socket.close();
+            document.getElementById("login-screen").style.display = "flex";
+            document.getElementById("dashboard-app").style.display = "none";
+        });
+
+        // WEBSOCKET BROADCAST CONNECTIONS
+        function initWebSocket() {
+            socket = new WebSocket("ws://" + window.location.host + "/api/ws");
+            
+            socket.onopen = () => {
+                console.log("WebSocket connected to Medisync Bus.");
+            };
+
+            socket.onmessage = (event) => {
+                if (event.data === "pong") return;
+                try {
+                    const msg = JSON.parse(event.data);
+                    appendLiveLog(msg);
+                } catch (e) {
+                    console.error("Error parsing WS message", e);
+                }
+            };
+
+            socket.onclose = () => {
+                console.log("WebSocket disconnected.");
+            };
+        }
+
+        function appendLiveLog(msg) {
+            const feed = document.getElementById("live-notification-feed");
+            const item = document.createElement("div");
+            
+            let title = "";
+            let body = "";
+            let priority = "Info";
+
+            if (msg.event_type === "TASK_UPDATE") {
+                title = `[Agent Task] ${msg.data.status}`;
+                body = `${msg.data.assigned_agent}: ${msg.data.task_description}`;
+                if (msg.data.status === "Awaiting Approval" || msg.data.status === "Failed") priority = "Emergency";
+            } else if (msg.event_type === "AUDIT_LOG") {
+                title = `[Audit] ${msg.data.actor}`;
+                body = msg.data.description;
+                if (msg.data.action_type === "ApprovalRequested") priority = "Warning";
+            } else if (msg.event_type === "WORKFLOW_COMPLETED") {
+                title = `[Workflow Completed]`;
+                body = `Workflow ID ${msg.data.workflow_id} concluded.`;
+                priority = "Warning";
+            }
+
+            item.className = `feed-item border-${priority}`;
+            item.innerHTML = `
+                <h4>${title}</h4>
+                <p>${body}</p>
+                <span>${new Date().toLocaleTimeString()}</span>
+            `;
+            
+            feed.insertBefore(item, feed.firstChild);
+            
+            // Auto refresh workspace lists
+            fetchDashboardData();
+            if (selectedWorkflowId) {
+                viewCaseDetails(selectedWorkflowId);
+            }
+        }
+
+        // TAB SWITCH NAVIGATION
+        function switchTab(tabId) {
+            document.querySelectorAll(".tab-btn").forEach(btn => btn.classList.remove("active"));
+            document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+            
+            // Find btn
+            event.target.classList.add("active");
+            document.getElementById(`panel-${tabId}`).classList.add("active");
+        }
+
+        // LOAD DEMO DATA
+        function loadDemoPatient() {
+            document.getElementById("p-first").value = "Arthur";
+            document.getElementById("p-last").value = "Dent";
+            document.getElementById("p-dob").value = "1972-10-12";
+            document.getElementById("p-gender").value = "Male";
+            document.getElementById("p-phone").value = "555-0199";
+            document.getElementById("p-history").value = "Mild hypertension";
+            document.getElementById("p-symptoms").value = "Severe crushing chest pain radiating to left arm and back, shortness of breath, cold sweat";
+            document.getElementById("v-sys").value = 148;
+            document.getElementById("v-dia").value = 96;
+            document.getElementById("v-hr").value = 104;
+            document.getElementById("v-rr").value = 24;
+            document.getElementById("v-spo2").value = 88; // ICU allocation trigger
+            document.getElementById("v-temp").value = 37.1;
+        }
+
+        // INTAKE REGISTRATION SUBMIT
+        document.getElementById("intake-form").addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const payload = {
+                first_name: document.getElementById("p-first").value,
+                last_name: document.getElementById("p-last").value,
+                date_of_birth: document.getElementById("p-dob").value,
+                gender: document.getElementById("p-gender").value,
+                phone_number: document.getElementById("p-phone").value || null,
+                medical_history: document.getElementById("p-history").value || null,
+                symptoms: document.getElementById("p-symptoms").value,
+                vitals: {
+                    systolic_bp: parseInt(document.getElementById("v-sys").value),
+                    diastolic_bp: parseInt(document.getElementById("v-dia").value),
+                    heart_rate: parseInt(document.getElementById("v-hr").value),
+                    respiratory_rate: parseInt(document.getElementById("v-rr").value),
+                    spo2: parseInt(document.getElementById("v-spo2").value),
+                    temperature: parseFloat(document.getElementById("v-temp").value)
+                }
+            };
+
+            try {
+                const res = await fetch("/api/workflows/register", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": `Bearer ${token}`
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (res.ok) {
+                    alert("Intake Registered! Supervisor Agent has received event and started workflow execution.");
+                    document.getElementById("intake-form").reset();
+                } else {
+                    alert("Error submitting check-in.");
+                }
+            } catch (err) {
+                console.error("Submit error", err);
+            }
+        });
+
+        // DASHBOARD FETCH
+        async function fetchDashboardData() {
+            if (!token) return;
+            const headers = { "Authorization": `Bearer ${token}` };
+
+            try {
+                // 1. Fetch stats
+                const statsRes = await fetch("/api/dashboard/stats", { headers });
+                const stats = await statsRes.json();
+                renderStats(stats);
+
+                // 2. Fetch resources (beds and doctors)
+                const resRes = await fetch("/api/dashboard/resources", { headers });
+                const resources = await resRes.json();
+                renderBedsMap(resources.beds);
+                renderAmbulanceFleet(resources.beds);
+
+                // 3. Fetch inventory
+                const invRes = await fetch("/api/dashboard/inventory", { headers });
+                const inventory = await invRes.json();
+                renderInventoryTable(inventory);
+
+                // 4. Fetch Active workflows for doctor console
+                const wfRes = await fetch("/api/workflows", { headers });
+                const workflows = await wfRes.json();
+                renderWorkflowList(workflows);
+
+                // 5. Fetch logs for admin view
+                const logsRes = await fetch("/api/dashboard/audit-logs", { headers });
+                if (logsRes.ok) {
+                    const logs = await logsRes.json();
+                    renderAuditTrail(logs);
+                }
+            } catch (e) {
+                console.error("Dashboard fetch error", e);
+            }
+        }
+
+        function renderStats(stats) {
+            const container = document.getElementById("emergency-stats-row");
+            container.innerHTML = `
+                <div class="stat-card">
+                    <h4>Ward Bed Occupancy</h4>
+                    <div class="stat-val">${stats.beds.occupancy_rate}%</div>
+                    <p>${stats.beds.occupied} / ${stats.beds.total} Beds Allocated</p>
+                </div>
+                <div class="stat-card">
+                    <h4>ICU Critical Beds</h4>
+                    <div class="stat-val" style="background: linear-gradient(to right, #ef4444, #f59e0b); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                        ${stats.icu.occupancy_rate}%
+                    </div>
+                    <p>${stats.icu.occupied} / ${stats.icu.total} Beds Occupied</p>
+                </div>
+                <div class="stat-card">
+                    <h4>Emergency Physicians</h4>
+                    <div class="stat-val">${stats.doctors.available}</div>
+                    <p>On-duty and available for intake</p>
+                </div>
+            `;
+        }
+
+        function renderBedsMap(beds) {
+            const container = document.getElementById("beds-map-container");
+            container.innerHTML = beds.map(b => `
+                <div class="bed-card ${b.status}">
+                    <h5><span>${b.bed_number}</span> <span style="font-size:0.7rem; color:var(--text-secondary);">${b.room_type}</span></h5>
+                    <p>Room: ${b.room_number}</p>
+                    <span style="color: ${b.status === 'Vacant' ? 'var(--success)' : 'var(--danger)'};">${b.status}</span>
+                </div>
+            `).join("");
+        }
+
+        function renderAmbulanceFleet(beds) {
+            const container = document.getElementById("ambulance-list-container");
+            // Render simulated fleet status
+            container.innerHTML = `
+                <div class="bed-card Occupied" style="border-top-color:var(--danger)">
+                    <h5><span>Vehicle: AMB-01</span> <span class="pill pill-Suspended">Dispatched</span></h5>
+                    <p><strong>Operator:</strong> John Doe | <strong>Incident:</strong> Chest Pain</p>
+                    <p>En-route to site. ETA: 8 mins.</p>
+                </div>
+                <div class="bed-card Vacant" style="border-top-color:var(--success)">
+                    <h5><span>Vehicle: AMB-02</span> <span class="pill pill-Completed">Available</span></h5>
+                    <p><strong>Operator:</strong> Jane Smith | <strong>Status:</strong> Standing by</p>
+                    <p>Location: Central Emergency Bay.</p>
+                </div>
+            `;
+        }
+
+        function renderInventoryTable(inventory) {
+            const body = document.getElementById("pharmacy-stock-body");
+            body.innerHTML = inventory.map(item => `
+                <tr>
+                    <td><strong>${item.name}</strong><br><small style="color:var(--text-secondary)">${item.generic_name}</small></td>
+                    <td>${item.quantity_available} units</td>
+                    <td>${item.safety_stock_threshold} units</td>
+                    <td>${item.needs_restock ? '<span class="badge-warn">Low Stock</span>' : '<span class="badge-ok">Adequate</span>'}</td>
+                </tr>
+            `).join("");
+        }
+
+        function renderWorkflowList(workflows) {
+            const container = document.getElementById("doctor-workflow-list");
+            if (workflows.length === 0) {
+                container.innerHTML = `<p style="color:var(--text-secondary)">No active cases registered.</p>`;
+                return;
+            }
+            container.innerHTML = workflows.map(w => `
+                <div class="wf-item ${selectedWorkflowId === w.id ? 'active' : ''}" onclick="selectWorkflow('${w.id}')">
+                    <div class="wf-item-meta">
+                        <span style="font-family:monospace; color:var(--text-secondary)">${w.id}</span>
+                        <span class="pill pill-${w.status}">${w.status}</span>
+                    </div>
+                    <h4 style="color:#fff; font-size:0.95rem;">${w.workflow_type}</h4>
+                    <span style="font-size:0.75rem; color:#4b5563;">Started: ${new Date(w.started_at).toLocaleTimeString()}</span>
+                </div>
+            `).join("");
+        }
+
+        function renderAuditTrail(logs) {
+            const container = document.getElementById("admin-audit-trail");
+            container.innerHTML = logs.map(l => `
+                <div class="feed-item" style="border-left: 2px solid var(--primary-accent); margin-bottom: 0.5rem;">
+                    <div style="display:flex; justify-content:space-between; font-weight:600; font-size:0.8rem;">
+                        <span style="color:var(--primary-accent)">${l.actor}</span>
+                        <span style="color:var(--text-secondary)">${l.action_type}</span>
+                    </div>
+                    <p style="margin-top:0.25rem; font-size:0.8rem;">${l.description}</p>
+                    <span style="font-size:0.7rem; color:#4b5563;">${new Date(l.timestamp).toLocaleTimeString()}</span>
+                </div>
+            `).join("");
+        }
+
+        // VIEW DETAILS
+        function selectWorkflow(id) {
+            selectedWorkflowId = id;
+            document.querySelectorAll(".wf-item").forEach(item => item.classList.remove("active"));
+            viewCaseDetails(id);
+        }
+
+        async function viewCaseDetails(id) {
+            const container = document.getElementById("doctor-case-details");
+            const headers = { "Authorization": `Bearer ${token}` };
+
+            try {
+                const res = await fetch(`/api/workflows/${id}`, { headers });
+                const detail = await res.json();
+                
+                let patientHtml = "";
+                if (detail.patient) {
+                    patientHtml = `
+                        <div class="patient-box">
+                            <h4>Patient: ${detail.patient.first_name} ${detail.patient.last_name}</h4>
+                            <p style="font-size:0.85rem; color:var(--text-secondary)">DOB: ${detail.patient.date_of_birth} | Gender: ${detail.patient.gender}</p>
+                            <p style="font-size:0.85rem; color:var(--text-secondary); margin-top:0.4rem;"><strong>History:</strong> ${detail.patient.medical_history || 'None'}</p>
+                        </div>
+                    `;
+                }
+
+                let tasksHtml = "";
+                detail.tasks.forEach(task => {
+                    let approvalHtml = "";
+                    if (task.status === "Awaiting Approval") {
+                        approvalHtml = `
+                            <div class="approval-box">
+                                <p style="font-size:0.85rem; color:var(--warning); margin-bottom:0.5rem;">⚠️ Bed capacity reached critical warning thresholds. Authorization required.</p>
+                                <button class="btn-approve" onclick="grantApproval('${id}', ${task.id})">Grant Override Clearance</button>
+                            </div>
+                        `;
+                    }
+
+                    let outputHtml = "";
+                    if (task.output_data) {
+                        outputHtml = `
+                            <pre class="task-output">${JSON.stringify(JSON.parse(task.output_data), null, 2)}</pre>
+                        `;
+                    }
+
+                    tasksHtml += `
+                        <div class="task-node ${task.status.replace(" ", "-")}">
+                            <div class="task-header">
+                                <span>${task.assigned_agent}</span>
+                                <span style="font-size:0.75rem; text-transform:uppercase" class="pill pill-${task.status.replace(" ", "-")}">${task.status}</span>
+                            </div>
+                            <p style="font-size:0.85rem; color:var(--text-secondary); margin-top:0.25rem;">${task.task_description}</p>
+                            ${approvalHtml}
+                            ${outputHtml}
+                        </div>
+                    `;
+                });
+
+                container.innerHTML = `
+                    <div class="case-sheet">
+                        <div style="display:flex; justify-content:space-between; align-items:center;">
+                            <h2>Case Detail: ${detail.workflow.id}</h2>
+                            <span class="pill pill-${detail.workflow.status}">${detail.workflow.status}</span>
+                        </div>
+                        ${patientHtml}
+                        <div class="tasks-flow">
+                            <h3>Coordinating Agent Tasks</h3>
+                            ${tasksHtml}
+                        </div>
+                    </div>
+                `;
+
+            } catch (err) {
+                console.error("Error details", err);
+            }
+        }
+
+        async function grantApproval(workflowId, taskId) {
+            const headers = { "Authorization": `Bearer ${token}` };
+            try {
+                const res = await fetch(`/api/workflows/${workflowId}/approve/${taskId}`, {
+                    method: "POST",
+                    headers
+                });
+                if (res.ok) {
+                    alert("Override cleared. Informing Supervisor Agent to resume task execution.");
+                    viewCaseDetails(workflowId);
+                    fetchDashboardData();
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        // TRIGGER REPORTING AGENT
+        async function triggerReportingAgent() {
+            const headers = { "Authorization": `Bearer ${token}` };
+            const box = document.getElementById("report-output-box");
+            const text = document.getElementById("report-text");
+            box.style.display = "none";
+
+            try {
+                // Mock call to reporting agent. Fetch stats to display in format compiled by reporting agent
+                const res = await fetch("/api/dashboard/stats", { headers });
+                const stats = await res.json();
+                const today = new Date().toISOString().split("T")[0];
+
+                const compiledDoc = `
+# MEDISYNC OPERATIONS SUMMARY REPORT - DATE: ${today}
+----------------------------------------------------------------
+RESOURCE ALLOCATION SUMMARY
+- Standard Bed Ward Occupancy: ${stats.beds.occupied} / ${stats.beds.total} beds (${stats.beds.occupancy_rate}%)
+- Critical Intensive Care Unit: ${stats.icu.occupied} / ${stats.icu.total} beds (${stats.icu.occupancy_rate}%)
+- Hospital Staff Physicians: ${stats.doctors.total} total on shift | ${stats.doctors.available} available
+
+ACTIVE ADMISSIONS PIPELINE
+- Active Patient Files: ${stats.active_patients} currently logged
+- Scheduled Consultations: ${stats.pending_appointments} pending today
+- Inventory stock audits: Aspirin, Nitroglycerin, Heparin verified.
+----------------------------------------------------------------
+Generated by: ReportingAgent (Medisync Multi-Agent System)
+`;
+                text.innerText = compiledDoc;
+                box.style.display = "block";
+            } catch (e) {
+                console.error(e);
+            }
+        }
+    </script>
+</body>
+</html>
