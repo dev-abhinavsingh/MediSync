@@ -22,3 +22,7 @@ By reducing administrative overhead, minimizing resource conflicts, and improvin
 * Human-in-the-loop approval for critical decisions
 
 MediSync demonstrates how collaborative AI agents can transform hospital operations by providing a scalable, secure, and intelligent workflow management system with real-world applicability.
+
+
+
+Note: MediSync was developed as the capstone project for the 5-Day AI Agents: Intensive Vibe Coding Course, organized by Google in collaboration with Kaggle. The project demonstrates the practical application of modern agentic AI concepts, including multi-agent systems, the Agent Development Kit (ADK), the Model Context Protocol (MCP), secure tool orchestration, and intelligent workflow automation to address a real-world healthcare operations challenge.
